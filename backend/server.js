@@ -22,6 +22,25 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+app.post('/api/auth/login', (req, res) => {
+  const { username, password } = req.body;
+
+  const validUser = process.env.ADMIN_USERNAME;
+  const validPass = process.env.ADMIN_PASSWORD;
+
+  if (!validUser || !validPass) {
+    return res
+      .status(500)
+      .json({ message: 'Admin credentials not configured on server.' });
+  }
+
+  if (username === validUser && password === validPass) {
+    return res.status(200).json({ authenticated: true });
+  }
+
+  return res.status(401).json({ message: 'Invalid username or password.' });
+});
+
 app.use('/api/streets', streetRoutes);
 
 const PORT = process.env.PORT || 5000;
